@@ -1,0 +1,190 @@
+//back end
+function bytesToBase64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+class File {
+    //posso usar nil como se fosse null, coloquei uma constant em outro script
+  constructor(name, content = "", mimeType = "application/octet-stream", isBase64 = false, parent=null) {//maltida mania de coloca nil que veio do luau
+    this.name = name
+    this.mimeType = mimeType
+    this.content = content // stored as a string (text or Base64)
+    this.isBase64 = isBase64
+    this.parent=parent
+    this.listeners={}
+  }
+
+  execute_listeners(path,file){
+    for(const i in this.listeners){
+        this.listeners[i](path,file)
+    }
+    if(this.parent){
+        this.parent.execute_listeners([this.name,...path],file)
+    }
+  }
+
+  addListener(name,the_function){
+    if(!this.listeners[name])this.listeners[name]=the_function;else return false;
+    return true
+  }
+
+  write(content,isBase64){
+    if(isBase64){
+        this.content = bytesToBase64(content);
+    }else{
+        this.content=content
+    }
+    this.isBase64=true
+    this.execute_listeners([],this)
+  }
+
+  setBytes(bytes) {
+    this.content = bytesToBase64(bytes);
+    return this.content;
+  }
+
+  getBytes() {
+    return base64ToBytes(this.content);
+  }
+
+  toBlob() {
+    return new Blob([this.getBytes()], { type: this.mimeType });
+  }
+
+  toObjectURL() {
+    return URL.createObjectURL(this.toBlob());
+  }
+}
+
+class Folder {
+  constructor (name,content=[],parent=null) {
+    this.name=name
+    this.content=content
+    this.parent=parent
+    this.listeners={}
+  }
+  execute_listeners(path,file){
+    for(const i in this.listeners){
+        this.listeners[i](path,file)
+    }
+    if(this.parent){
+        this.parent.execute_listeners([this.name,...path],file)
+    }
+  }
+
+  addListener(name,the_function){
+    if(!this.listeners[name])this.listeners[name]=the_function;else return false;
+    return true
+  }
+  getItem(Name){
+    return this.content.find(item => item.name === Name);
+  }
+  add(item) {
+    const existing = this.getItem(item.name);
+    if (!existing) this.content.push(item);
+    item.parent=this
+    this.execute_listeners([],this)
+    return item;
+  }
+  rename(name){
+    this.name=name
+    this.execute_listeners([],this)
+  }
+}
+
+function resolvePath(pathArray, currentFolder = root) {
+  let current = currentFolder;
+  for (const part of pathArray) {
+    if (!part || part === ".") continue;
+    if (!(current instanceof Folder)) return null;
+    current = current.getItem(part);
+    if (!current) return null;
+  }
+  return current;
+}
+
+const root=new Folder("root")
+root.add(new File("a_main.js",`function saudacao(nome) { 
+  \tconsole.log("Olá, " + nome + "!")
+}
+
+saudacao("Mundo")`))
+
+function get_path(string){
+  let path=string.split(/[\\/]/)
+  if(path[0]==='')path=path.slice(1)
+  for(let i in path){
+    if(i===(path.length-1).toString())path[i]=path[i];else path[i]=path[i] 
+  }
+  if(path[path.length-1]==='')path.slice(0,path.length-1)
+  return path
+}
+
+
+//front end
+const thediv=document.getElementById("explorador")
+
+let bglglgl=0
+function clear_divs(){
+    let loop=true
+    let bgasd=1
+    while(loop){
+        const div=document.getElementById("item"+bgasd)
+        if(div){
+            div.remove()
+        }else loop=false
+        bgasd+=1
+    }
+}
+function create_divs(level,file){
+    const divv=document.createElement("div")
+    divv.id="item"+bglglgl
+    divv.textContent=repeat_string("| ",level)+file.name
+    if(file instanceof File){
+        divv.classList=["file"]
+    }else{
+        divv.classList=["folder"]
+    }
+    thediv.appendChild(divv)
+}
+
+function letsmoveon(level,file){
+    bglglgl+=1
+    if(file instanceof Folder){
+        create_divs(level,file)
+        let helperList=[]
+        for(i of file.content){
+            if(i instanceof File){
+                helperList.push(i)
+            }else{
+                letsmoveon(level+1,i)
+            }
+        }
+        for(i of helperList){
+            letsmoveon(level+1,i)
+        }
+    }else{
+        create_divs(level,file)
+    }
+}
+
+root.addListener("explorador",(path, file) => {
+    clear_divs()
+    bglglgl=0
+    letsmoveon(0,root)
+})
+
+letsmoveon(0,root)

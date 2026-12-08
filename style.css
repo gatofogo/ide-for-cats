@@ -1,0 +1,60 @@
+html,
+body,
+
+#ide {
+   width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction:row;
+  margin: 0;
+  padding: 0;
+}
+#explorador {
+  width: 25%;
+  height: 100%; 
+  background-color: #292929;
+  border: 2px solid #0f0f0f;
+}
+#workspace {
+  width: 75%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #0f0f0f;
+}
+#container {
+  flex: 1; /* ocupa o espaço restante acima */
+  min-height: 200px;
+}
+#terminal {
+  height: 220px; /* altura fixa do terminal embaixo */
+  background-color: #292929;
+  border: 2px solid #0f0f0f;
+}
+
+
+.botaoprincipal{
+  flex:1;
+  min-width: 50px;
+  background: none;
+}
+.botaosecundario{
+  width: 20px;
+  background: none;
+}
+.folder {
+  height: 20px;
+  width: 100%;
+  background-color: #090929;
+  color:white;
+  flex: 1;
+  flex-direction: column;
+}
+.file {
+  height: 20px;
+  width: 100%;
+  background-color: #290909;
+  color:white;
+  flex: 1;
+  flex-direction: column;
+}

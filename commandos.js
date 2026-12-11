@@ -64,6 +64,9 @@ function executarComando(cmd) {
     term.writeln('clear     nil          limpa tela')
     term.writeln('ls        path         mostra pastas e arquivos do caminho especificado')
     term.writeln('echo      texto        mostra o texto digitado')
+    term.writeln('rem       nome        exclui o item especificado')
+    term.writeln('mkdir     nome        cria uma pasta sem conteudo')
+    term.writeln('mkfile    nome        cria um arquivo sem conteudo')
     term.writeln('')
   } else if (cmd_bgl === 'clear') {
     term.clear()

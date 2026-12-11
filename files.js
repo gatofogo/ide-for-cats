@@ -126,11 +126,7 @@ function resolvePath(pathArray, currentFolder = root) {
 }
 
 const root=new Folder("root")
-root.add(new File("a_main.js",`function saudacao(nome) { 
-  \tconsole.log("Olá, " + nome + "!")
-}
-
-saudacao("Mundo")`))
+root.add(new File("a_main.js",`console.log("hello world")`))
 
 function get_path(string){
   let path=string.split(/[\\/]/)

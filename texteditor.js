@@ -9,11 +9,12 @@ require(['vs/editor/editor.main'], function () {
     value: [
       'console.log("hello world")'
     ].join('\n'),
-    arquivo:["main.js"], //variavel custumizada, como está em um struct e o monaco não sabe que existe eu posso usufruir um pouco
     language: 'javascript',
     theme: 'vs-dark',
     automaticLayout: true
-  });   
+  });
+  editor.arquivo=["main.js"]   //variavel custumizada, como está em um struct e o monaco não sabe que existe eu posso usufruir um pouco
+  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, save_file)
 });
 
 function open_file(path1,path2=[]){ // a mas pq dois path: pq vai ter comando para abrir no editor
@@ -22,6 +23,17 @@ function open_file(path1,path2=[]){ // a mas pq dois path: pq vai ter comando pa
     if(!file || file instanceof Folder)return
     editor.arquivo=the_path
     editor.setValue(file.content)
+    let model=editor.getModel()
+    let lenguage="javascript"
+    for(let key in linguas){
+      if(file.name.endsWith(key)){
+        lenguage=linguas[key]
+        break
+      }
+    }
+    if(model){
+      monaco.editor.setModelLanguage(model,lenguage);
+    }
 }
 
 function save_file(){

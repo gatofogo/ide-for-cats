@@ -47,7 +47,7 @@ class File {
     }else{
         this.content=content
     }
-    this.isBase64=true
+    this.isBase64=Boolean(isBase64)
     this.execute_listeners([],this)
   }
 
@@ -89,6 +89,11 @@ class Folder {
     if(!this.listeners[name])this.listeners[name]=the_function;else return false;
     return true
   }
+  remListener(name){
+    if(this.listeners[name]){
+      this.listeners[name]=null
+    }
+  }
   getItem(Name){
     return this.content.find(item => item.name === Name);
   }
@@ -105,9 +110,9 @@ class Folder {
   }
   remove(itemName){
     for(const i in this.content){
-        if(this.content[i]==itemName){
-          this.content.splice(i,i)
-          return
+        if(this.content[i].name==itemName){
+          this.content.splice(i,1)
+          break
         }
     }
     this.execute_listeners([],null)
@@ -126,7 +131,7 @@ function resolvePath(pathArray, currentFolder = root) {
 }
 
 const root=new Folder("root")
-root.add(new File("a_main.js",`console.log("hello world")`))
+root.add(new File("main.js",`console.log("hello world")`))
 
 function get_path(string){
   let path=string.split(/[\\/]/)
@@ -134,7 +139,7 @@ function get_path(string){
   for(let i in path){
     if(i===(path.length-1).toString())path[i]=path[i];else path[i]=path[i] 
   }
-  if(path[path.length-1]==='')path.slice(0,path.length-1)
+  if(path[path.length-1]==='')path=path.slice(0,path.length-1)
   return path
 }
 
@@ -171,7 +176,7 @@ function letsmoveon(level,file){
     if(file instanceof Folder){
         create_divs(level,file)
         let helperList=[]
-        for(i of file.content){
+        for(const i of file.content){
             if(i instanceof File){
                 helperList.push(i)
             }else{

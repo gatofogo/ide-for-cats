@@ -73,8 +73,9 @@ function executarComando(cmd) {
   } else if(cmd_bgl.slice(0,2)=='cd'){
     if(cmd_bgl[2]==' ' && cmd_bgl.length>3){
       if(cmd_bgl=='cd ..'){caminho.pop(); return}
-      let folder1=get_path(cmd_bgl.slice(3),caminho)
-      if(folder1)caminho=[...caminho,...folder1]
+      let folder_path=get_path(cmd_bgl.slice(3),caminho)
+      let folder=resolvePath(folder_path)
+      if(folder)caminho=[...caminho,...folder_path]
     }
   } else if(cmd_bgl.slice(0,5)==='mkdir'){
     if(cmd_bgl.length<6)return
@@ -94,9 +95,9 @@ function executarComando(cmd) {
     if(cmd_bgl.length<5)return
     let folder=resolvePath(caminho)
     if(!folder)return
-    let path=get_path(cmd_bgl.slice(6))
+    let path=get_path(cmd_bgl.slice(4))
     let last=path.pop()
-    if(path){
+    if(path.length > 0){
       let folder2=resolvePath(path,folder)
       if(!folder2){
         term.writeln("o caminho não existe") //aqui está bugado, marcando para depois

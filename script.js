@@ -7,3 +7,4 @@ function repeat_string(str,n){
     }
     return bgl
 }
+let linguas={".js":"javascript",".py":"python",".run":"null",".html":"html",".css":"css"}

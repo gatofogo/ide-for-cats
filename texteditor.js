@@ -7,11 +7,7 @@ let editor=null
 require(['vs/editor/editor.main'], function () {
   editor = monaco.editor.create(document.getElementById('container'), {
     value: [
-      'function saudacao(nome) {',
-      '\tconsole.log("Olá, " + nome + "!");',
-      '}',
-      '',
-      'saudacao("Mundo");'
+      'console.log("hello world")'
     ].join('\n'),
     arquivo:["main.js"], //variavel custumizada, como está em um struct e o monaco não sabe que existe eu posso usufruir um pouco
     language: 'javascript',

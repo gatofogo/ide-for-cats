@@ -67,6 +67,12 @@ function executarComando(cmd) {
     term.writeln('')
   } else if (cmd_bgl === 'clear') {
     term.clear()
+  } else if(cmd_bgl.slice(0,2)=='cd'){
+    if(cmd_bgl[2]==' ' && cmd_bgl.length>3){
+      if(cmd_bgl=='cd ..'){caminho.pop(); return}
+      let folder1=get_path(cmd_bgl.slice(3),caminho)
+      if(folder1)caminho=[...caminho,...folder1]
+    }
   } else if(cmd_bgl.slice(0,5)==='mkdir'){
     if(cmd_bgl.length<6)return
     let folder=resolvePath(caminho)
@@ -74,6 +80,29 @@ function executarComando(cmd) {
     let folder2=folder.add(new Folder(cmd_bgl.slice(6)))
     if (!folder2)return
     term.writeln("criado com sucesso")
+  } else if(cmd_bgl.slice(0,6)==='mkfile'){
+    if(cmd_bgl.length<7)return
+    let folder=resolvePath(caminho)
+    if(!folder)return
+    let file=folder.add(new File(cmd_bgl.slice(7)))
+    if (!file)return
+    term.writeln("criado com sucesso")
+  } else if(cmd_bgl.slice(0,3)=='rem'){
+    if(cmd_bgl.length<5)return
+    let folder=resolvePath(caminho)
+    if(!folder)return
+    let path=get_path(cmd_bgl.slice(6))
+    let last=path.pop()
+    if(path){
+      let folder2=resolvePath(path,folder)
+      if(!folder2){
+        term.writeln("o caminho não existe") //aqui está bugado, marcando para depois
+        return
+      }
+      folder2.remove(last)
+    }else{
+      folder.remove(last)
+    }
   } else if (cmd_bgl.slice(0,2) === 'ls') {
     if(cmd_bgl[2]==' '){
       let folder1=resolvePath(caminho)

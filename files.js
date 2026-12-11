@@ -103,6 +103,15 @@ class Folder {
     this.name=name
     this.execute_listeners([],this)
   }
+  remove(itemName){
+    for(const i in this.content){
+        if(this.content[i]==itemName){
+          this.content.splice(i,i)
+          return
+        }
+    }
+    this.execute_listeners([],null)
+  }
 }
 
 function resolvePath(pathArray, currentFolder = root) {

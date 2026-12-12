@@ -1,17 +1,14 @@
+//front
 const term = new Terminal({
   cursorBlink: true,
   theme: { background: '#1e1e1e' }
 });
 
-const variaveis={}
-
 term.open(document.getElementById('terminal'));
 term.writeln('Terminal pronto! Digite "help" ou "clear".');
 term.write('$ ');
 
-let caminho=[]
-let linhaAtual = '';
-
+// semi
 term.onData((tecla) => {
   if (tecla === '\r') { // Enter
     term.writeln('');
@@ -28,6 +25,13 @@ term.onData((tecla) => {
     term.write(tecla); // Mostra o que foi digitado
   }
 });
+
+//back end
+const comandos={help:{}} //parei aqui
+const variaveis={}
+
+let caminho=[]
+let linhaAtual = ''
 
 function executarComando(cmd) {
   //bagulha as variaveis
@@ -52,10 +56,12 @@ function executarComando(cmd) {
             cmd_bgl=""
             continue
         }
-        if(cmd[i]!=' ' || cmd_bgl || varia /*aqui tira os espaços*/)cmd_bgl=cmd_bgl+cmd[i]
+        if(cmd[i]!=' ' || cmd_bgl || varia )cmd_bgl=cmd_bgl+cmd[i]
     }
   }
+  let args=cmd_bgl.split(" ")
 
+/*
 
   if (cmd_bgl === 'help') {
     term.writeln('Comando | Argumentos | acão')
@@ -144,5 +150,5 @@ function executarComando(cmd) {
     }
   } else if (cmd_bgl !== '') {
     term.writeln(`Comando não encontrado: ${cmd_bgl}, dê "help" para ver os comandos.`)
-  }
+  }*/
 }

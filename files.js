@@ -142,6 +142,16 @@ function get_path(string){
   if(path[path.length-1]==='')path=path.slice(0,path.length-1)
   return path
 }
+function path_to_string(path){
+  let string=""
+  for(const i in path){
+    string=string+path[i]
+    if(i<path.length-1){
+      string=string+"/"
+    }
+  }
+  return string
+}
 
 
 //front end
@@ -162,12 +172,12 @@ function clear_divs(){
 function create_divs(level,file){
     const divv=document.createElement("div")
     divv.id="item"+bglglgl
-    divv.textContent=repeat_string("| ",level)+file.name
-    if(file instanceof File){
-        divv.classList=["file"]
-    }else{
-        divv.classList=["folder"]
+    divv.textContent="| ".repeat(level)
+    if(file instanceof Folder){
+        divv.textContent=divv.textContent+"- "
     }
+    divv.textContent=divv.textContent+file.name
+    divv.classList=["item"]
     thediv.appendChild(divv)
 }
 

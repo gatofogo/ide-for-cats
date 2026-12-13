@@ -42,11 +42,29 @@ const comandos={help:{
       }
     }else if(args.length==1){
       let comando=comandos[args[0]]
-      term.writeln(args[0])
-      term.writeln("")
-      term.writeln(comando.argumentos)
-      term.writeln("")
-      term.writeln(comando.descricao)
+      if(comando){
+        term.writeln(args[0])
+        term.writeln("")
+        term.writeln(comando.argumentos)
+        term.writeln("")
+        term.writeln(comando.descricao)
+      }else if(args[0]=='gatofogo'){
+        term.writeln("cada um com seus problemas, sou apenas um dev")
+      }else if(args[0]=='bife'){
+        term.writeln("aqui quem fala é o tal do bife do canal tal do bife")
+      }else if(args[0]=='mey'){
+        term.writeln("semen")
+      }else if(args[0]=='gatos'){
+        if(rng(0,1)<=0.333){
+          term.writeln("sabia que gatos tem um orgam chamado: 'orgam de jacobson'?")
+        }else if(rng(0,1)<=0.333){
+          term.writeln("sabia que gatos tem algo chamado bolsa primordial?")
+        }else{
+          term.writeln("quer mais curiosidades sobre gatos? dê 'help gatos'!(só tem dois no momento)")
+        }
+      }else{
+        term.writeln("comando não encontrado")
+      }
     }else{
       term.writeln("muitos argumentos, dê 'help'")
     }
@@ -120,7 +138,7 @@ mkfile:{
     term.writeln("")
   }
 },
-rem:{
+rem:{ //não está bugado, eu do passado está mentindo
   descricao:"remove um item",
   argumentos:"nome",
   executar:function(args){

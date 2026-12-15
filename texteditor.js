@@ -3,9 +3,8 @@ require.config({
     vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs'
   }
 });
-let editor=null
 require(['vs/editor/editor.main'], function () {
-  editor = monaco.editor.create(document.getElementById('container'), {
+  editor = monaco.editor.create(document.getElementById('texteditor'), {
     value: [
       'console.log("hello world")'
     ].join('\n'),

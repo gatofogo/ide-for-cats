@@ -1,5 +1,5 @@
 //front
-const term = new Terminal({
+term = new Terminal({
   cursorBlink: true,
   theme: { background: '#1e1e1e' }
 });

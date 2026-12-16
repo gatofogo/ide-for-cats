@@ -171,6 +171,23 @@ function get_links(item, path=""){//return an: {path:link} object
   }
 }
 
+function normalizePath(originalPath){
+  if(typeof originalPath!=="string")return originalPath
+  if(originalPath.startsWith("blob:") || originalPath.startsWith("data:") || originalPath.startsWith("http://") || originalPath.startsWith("https://"))
+    return originalPath
+
+  let limpo=originalPath.split("?")[0].split("#")[0]
+  limpo=limpo.replace(/.\//,"")
+  if(!limpo.startsWith("/"))limpo="/"+limpo
+  const parts=[]
+  for(const part of limpo.split("/")){
+    if(!part || part===".")continue
+    if (part==="..") parts.pop()
+    else parts.push(part)
+  }
+  return "/"+parts.join("/")
+}
+
 const root=new Folder("root")
 root.add(new File("main.js",`console.log("hello world")`))
 

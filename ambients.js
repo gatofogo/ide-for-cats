@@ -40,7 +40,7 @@ class Ambient{
             document.getElementById('texteditor').style='display:none;'
         }
         this.links=get_links(root)
-        this.iframe.src=this.links["/"+path_to_string(get_parent_path(file))]
+        this.iframe.srcdoc=file.content//this.iframe.src=this.links["/"+path_to_string(get_parent_path(file))]
         this.running=true
         for(const i of this.listeners.run){
             i(file)

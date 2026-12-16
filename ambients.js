@@ -1,5 +1,6 @@
-class ambient{
+class Ambient{
     constructor(linguagem){
+        this.listeners={run:[],stop:[],delete:[]}
         this.termConnected=false
         this.linguagem=linguagem
         this.running=false
@@ -26,6 +27,7 @@ class ambient{
             });
             win.addEventListener('error', (e) => {
                 term.writeln('uncaught '+[e.message]);
+                this.stop()
             });
         })
         document.getElementById("conteiner").appendChild(iframe)
@@ -39,6 +41,9 @@ class ambient{
         this.links=get_links(root)
         this.iframe.src=this.links["/"+path_to_string(get_parent_path(file))]
         this.running=true
+        for(const i of this.listeners.run){
+            i(file)
+        }
     }
     stop(){
         if(!this.running)return
@@ -51,6 +56,9 @@ class ambient{
             document.getElementById('texteditor').style=''
         }
         this.running=false
+        for(const i of this.listeners.stop){
+            i()
+        }
     } 
     delete(){
         this.stop()//run if it's still runing
@@ -58,7 +66,19 @@ class ambient{
             URL.revokeObjectURL(this.links[i])//make sure the url is deleted
         }
         this.iframe.remove()
+        for(const i of this.listeners.delete){
+            i()
+        }
+    }
+    addListener(event,func){
+        if(!this.listeners[event])return
+        this.listeners[event].push(func)
+    }
+    clearListener(event){
+        if(!this.listeners[event])return
+        this.listeners[event]=[]
     }
 }
 
 const ambientes={}
+let ambiente_atual=""

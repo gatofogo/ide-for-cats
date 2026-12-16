@@ -7,23 +7,39 @@ term = new Terminal({
 // semi
 let caminho=[]
 let linhaAtual = ''
+let emExecucao=""
+let botoesPrecionados=[]
 
 term.onData((tecla) => {
-  if (tecla === '\r') { // Enter
-    term.writeln('');
-    executarComando(linhaAtual.trim());
-    linhaAtual = '';
-    term.write(`${path_to_string(caminho) || ""}$ `);
-  } else if (tecla === '\u007F') { // Backspace
-    if (linhaAtual.length > 0) {
-      linhaAtual = linhaAtual.slice(0, -1);
-      term.write('\b \b'); // Apaga visualmente no terminal
+  if(!emExecucao){
+    if (tecla === '\r') { // Enter
+      term.writeln('');
+      emExecucao=true
+      executarComando(linhaAtual.trim());
+      linhaAtual = '';
+      term.write(`${path_to_string(caminho) || ""}$ `);
+    } else if (tecla === '\u007F') { // Backspace
+      if (linhaAtual.length > 0) {
+        linhaAtual = linhaAtual.slice(0, -1);
+        term.write('\b \b'); // Apaga visualmente no terminal
+      }
+    } else {
+      linhaAtual += tecla;
+      term.write(tecla); // Mostra o que foi digitado
     }
-  } else {
-    linhaAtual += tecla;
-    term.write(tecla); // Mostra o que foi digitado
+  }else{
+    if(tecla=='\u0018'){
+      //para a execução, algums n precisam pq são quase instantaneos
+      stop_command()
+    }else botoesPrecionados.push(tecla)
   }
 });
+
+function stop_command(){
+      if(comandos[emExecucao].stop)comandos[emExecucao].stop()
+      emExecucao=""
+      botoesPrecionados=[]  
+}
 
 term.open(document.getElementById('terminal'));
 term.writeln('Terminal pronto! Digite "help" ou "clear".');
@@ -69,6 +85,7 @@ const comandos={help:{
       term.writeln("muitos argumentos, dê 'help'")
     }
     term.writeln("")
+    stop_command()
   }
 },
 clear:{
@@ -76,6 +93,7 @@ clear:{
   argumentos:"nenhum",
   executar:function(args){
     term.clear()
+    stop_command()
   }
 },
 echo:{
@@ -87,6 +105,7 @@ echo:{
       string=string+i+" "
     }
     term.writeln(string)
+    stop_command()
   }
 },
 cd:{
@@ -104,6 +123,7 @@ cd:{
       term.writeln("numero de argumentos incorreto, dê 'help'")
     }
     term.writeln("")
+    stop_command()
   }
 },
 mkdir:{
@@ -120,6 +140,7 @@ mkdir:{
       term.writeln("numero de argumentos incorreto, dê 'help'")
     }
     term.writeln("")
+    stop_command()
   }
 },
 mkfile:{
@@ -136,6 +157,7 @@ mkfile:{
     if (!file)return
     term.writeln("criado com sucesso")
     term.writeln("")
+    stop_command()
   }
 },
 rem:{ //não está bugado, eu do passado está mentindo
@@ -161,6 +183,7 @@ rem:{ //não está bugado, eu do passado está mentindo
       folder.remove(last)
     }
     term.writeln("")
+    stop_command()
   }
 },
 ls:{
@@ -188,6 +211,7 @@ ls:{
       term.writeln("numero de argumentos incorreto, dê 'help'")
     }
     term.writeln("")
+    stop_command()
   }
 },
 cat:{
@@ -206,6 +230,7 @@ cat:{
     }
     term.writeln(file1.content)
     term.writeln("")
+    stop_command()
   }
 },
 open:{
@@ -226,29 +251,67 @@ open:{
     open_file(caminho,path)
     term.writeln("aberto no editor")
     term.writeln("")
+    stop_command()
   }
 },
 ambient:{
   descricao:"cria, roda e deleta ambientes",
   argumentos:"ação, nome, arquivo",
   executar:function(args){
-    if(args.length<1){
-      term.writeln("não há nenhum argumento")
+    if(args.length<2){
+      term.writeln("há poucos argumentos, minimo: 2")
       return
     }
     switch(args[0]){
       case 'create':
-        
+        if(args.length<3){
+          term.writeln("linguagems suportadas em ambientes: html")
+          return
+        }
+        if(ambientes[args[1]]){
+          term.writeln("já existe um ambiente com este nome, por favor, escolha outro ou delte o atual")
+          return
+        }
+        if(!linguagems_para_ambientes[args[2]]){
+          term.writeln("a linguagem escolhida não é suportada no ambiente neste momento")
+          return
+        }
+        ambientes[args[1]]=new Ambient(args[2])
+        term.writeln("ambiente criado e carregado")
+        stop_command()
       break
       case 'run':
-
+        if(args.length<3){
+          term.writeln("arquivo não especificado, estrutura esperada: ambient run {nome}")
+          return
+        }
+        if(!ambientes[args[1]]){
+          term.writeln("um ambiente com este nome não existe")
+          return
+        }
+        ambientes[args[1]].addListener("stop",()=>{
+          if(ambiente_atual)comandos.ambient.stop()
+        })
+        ambientes[args[1]].run()
+        ambiente_atual=args[1]
       break
-      case '':
-
+      case 'ls':
+        term.writeln("nome  |  linguagem")
+        for(let i in ambientes){
+          term.writeln(i+"     "+ambientes[i].linguagem)
+        }
+        stop_command()
       break
       default:
-
+        term.writeln("argumento inesperado: "+args[0])
+        stop_command()
       break
+    }
+  },
+  stop:function(){
+    if(ambiente_atual){
+      if(ambientes[ambiente_atual].running)ambientes[ambiente_atual].stop()
+      ambiente_atual=""
     }
   }
 }

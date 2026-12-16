@@ -130,6 +130,31 @@ function resolvePath(pathArray, currentFolder = root) {
   return current;
 }
 
+function get_parent_path(item){
+  let path=[]
+  let atual=item
+  while(atual.parent){
+    path=[atual.name,...path]
+    atual=atual.parent
+  }
+  path=[atual.name,...path]
+  return path
+}
+
+function get_links(item, path=""){//return an: {path:link} object
+  if(item instanceof File){
+    let obj_temp={}
+    obj_temp[path+"/"+item.name]=item.toObjectURL()
+    return obj_temp
+  }else if(item instanceof Folder){
+    const paths={}
+    for(let i of item.content){
+      paths={...paths,...get_links(i,path+"/"+item.name)}
+    }
+    return paths
+  }
+}
+
 const root=new Folder("root")
 root.add(new File("main.js",`console.log("hello world")`))
 

@@ -227,6 +227,30 @@ open:{
     term.writeln("aberto no editor")
     term.writeln("")
   }
+},
+ambient:{
+  descricao:"cria, roda e deleta ambientes",
+  argumentos:"ação, nome, arquivo",
+  executar:function(args){
+    if(args.length<1){
+      term.writeln("não há nenhum argumento")
+      return
+    }
+    switch(args[0]){
+      case 'create':
+        
+      break
+      case 'run':
+
+      break
+      case '':
+
+      break
+      default:
+
+      break
+    }
+  }
 }
 }
 const variaveis={}

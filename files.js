@@ -57,7 +57,10 @@ class File {
   }
 
   getBytes() {
-    return base64ToBytes(this.content);
+    if(this.isBase64){
+      return base64ToBytes(this.content)
+    }
+    return this.textToBytes(this.content)
   }
 
   toBlob() {
@@ -66,6 +69,19 @@ class File {
 
   toObjectURL() {
     return URL.createObjectURL(this.toBlob());
+  }
+
+  textToBytes(text) {
+    return new TextEncoder().encode(String(text ?? ""));
+  }
+
+  base64ToBytes(base64) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
   }
 }
 
@@ -133,7 +149,7 @@ function resolvePath(pathArray, currentFolder = root) {
 function get_parent_path(item){
   let path=[]
   let atual=item
-  while(atual.parent){
+  while(atual.parent!=null){
     path=[atual.name,...path]
     atual=atual.parent
   }
@@ -147,7 +163,7 @@ function get_links(item, path=""){//return an: {path:link} object
     obj_temp[path+"/"+item.name]=item.toObjectURL()
     return obj_temp
   }else if(item instanceof Folder){
-    const paths={}
+    let paths={}
     for(let i of item.content){
       paths={...paths,...get_links(i,path+"/"+item.name)}
     }

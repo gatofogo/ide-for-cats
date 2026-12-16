@@ -4,6 +4,7 @@ class Ambient{
         this.termConnected=false
         this.linguagem=linguagem
         this.running=false
+        this.links={}
         const iframe=document.createElement("iframe")
         this.iframe=iframe
         iframe.src = ''//nothing here
@@ -13,7 +14,7 @@ class Ambient{
         iframe.addEventListener('load', () => {
             const win=iframe.contentWindow;
             if(!win || this.termConnected)return
-            this.termConnected=true
+            this.termConnected=true;
             ['log','warn','error'].forEach(element => {
                 const original=win.console[element]
                 win.console[element]=(...args)=>{
@@ -30,7 +31,7 @@ class Ambient{
                 this.stop()
             });
         })
-        document.getElementById("conteiner").appendChild(iframe)
+        document.getElementById("container").appendChild(iframe)
     }
     run(file){
         if(file instanceof Folder || this.running)return

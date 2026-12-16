@@ -11,13 +11,11 @@ let emExecucao=""
 let botoesPrecionados=[]
 
 term.onData((tecla) => {
-  if(!emExecucao){
+  if(emExecucao==""){
     if (tecla === '\r') { // Enter
       term.writeln('');
-      emExecucao=true
+      if(linhaAtual.trim().split(" ").length>=1)emExecucao=linhaAtual.trim().split(" ")[0]
       executarComando(linhaAtual.trim());
-      linhaAtual = '';
-      term.write(`${path_to_string(caminho) || ""}$ `);
     } else if (tecla === '\u007F') { // Backspace
       if (linhaAtual.length > 0) {
         linhaAtual = linhaAtual.slice(0, -1);
@@ -39,6 +37,8 @@ function stop_command(){
       if(comandos[emExecucao].stop)comandos[emExecucao].stop()
       emExecucao=""
       botoesPrecionados=[]  
+      linhaAtual = '';
+      term.write(`${path_to_string(caminho) || ""}$ `);
 }
 
 term.open(document.getElementById('terminal'));
@@ -113,10 +113,13 @@ cd:{
   argumentos:"caminho",
   executar:function(args){
     if(args.length==1){
-      if(args[0]=='..'){caminho.pop(); return}
+      if(args[0]=='..'){caminho.pop(); stop_command(); return}
       let folder_path=get_path(args[0],caminho)
       let folder1=resolvePath(caminho)
-      if(folder_path.length<=0 || !folder1)return
+      if(folder_path.length<=0 || !folder1){
+        stop_command()
+        return
+      }
       let folder=resolvePath(folder_path,folder1)
       if(folder)caminho=[...caminho,...folder_path]
     }else{
@@ -132,9 +135,15 @@ mkdir:{
   executar:function(args){
     if(args.length==1){
       let folder=resolvePath(caminho)
-      if(!folder)return
+      if(!folder){
+        stop_command()
+        return
+      }
       let folder2=folder.add(new Folder(args[0]))
-      if (!folder2)return
+      if (!folder2){
+        stop_command()
+        return
+      }
       term.writeln("criado com sucesso")
     }else{
       term.writeln("numero de argumentos incorreto, dê 'help'")
@@ -149,12 +158,19 @@ mkfile:{
   executar:function(args){
     if(args.length!=1){
       term.writeln("numero de argumentos incorreto, dê 'help'")
+      stop_command()
       return
     }
     let folder=resolvePath(caminho)
-    if(!folder)return
+    if(!folder){
+        stop_command()
+        return
+      }
     let file=folder.add(new File(args[0]))
-    if (!file)return
+    if (!file){
+        stop_command()
+        return
+      }
     term.writeln("criado com sucesso")
     term.writeln("")
     stop_command()
@@ -166,16 +182,21 @@ rem:{ //não está bugado, eu do passado está mentindo
   executar:function(args){
     if(args.length!=1){
       term.writeln("numero de argumentos incorreto, dê 'help'")
+      stop_command()
       return
     }
     let folder=resolvePath(caminho)
-    if(!folder)return
+    if(!folder){
+        stop_command()
+        return
+      }
     let path=get_path(args[0])
     let last=path.pop()
     if(path.length > 0){
       let folder2=resolvePath(path,folder)
       if(!folder2){
         term.writeln("o caminho não existe") //aqui está bugado, marcando para depois
+        stop_command()
         return
       }
       folder2.remove(last)
@@ -199,9 +220,15 @@ ls:{
       term.writeln("")
     }else if(args.length==1){
       let folder1=resolvePath(caminho)
-      if(!folder1)return //entenda, não é por mal, mas quero usar antes de ser usavel a nivel de corporação
+      if(!folder1){
+        stop_command()
+        return
+      } //entenda, não é por mal, mas quero usar antes de ser usavel a nivel de corporação
       let folder2=resolvePath(get_path(args[0]),folder1)
-      if(!folder2)return
+      if(!folder2){
+        stop_command()
+        return
+      }
       term.writeln("nome  |  tipo")
       for(let i in folder2.content){
         if(folder2.content[i] instanceof Folder)term.writeln(folder2.content[i].name+"  pasta");else term.writeln(folder2.content[i].name+"  arquivo")
@@ -218,14 +245,18 @@ cat:{
   descricao:"imprime a descrição de um arquivo",
   argumentos:"caminho",
   executar:function(args){
-    if(args.length!=1){term.writeln("numero de argumentos incorreto, dê 'help'"); return}
+    if(args.length!=1){term.writeln("numero de argumentos incorreto, dê 'help'"); stop_command(); return}
     let folder1=resolvePath(caminho)
-    if(!folder1)return
+    if(!folder1){
+        stop_command()
+        return
+      }
     let file1=resolvePath(get_path(args[0]),folder1)
     if(!file1){
       term.writeln("")
       term.writeln("arquivo não existente")
       term.writeln("")
+      stop_command()
       return
     }
     term.writeln(file1.content)
@@ -237,15 +268,16 @@ open:{
   descricao:"abre o arquivo no editor",
   argumentos:"caminho",
   executar:function(args){
-    if(args.length!=1){term.writeln("numero de argumentos incorreto, dê 'help'"); return}
+    if(args.length!=1){term.writeln("numero de argumentos incorreto, dê 'help'"); stop_command(); return}
     let folder1=resolvePath(caminho)
-    if(!folder1)return
+    if(!folder1){stop_command(); return}
     let path=get_path(args[0])
     let file1=resolvePath(path,folder1)
     if(!file1){
       term.writeln("")
       term.writeln("arquivo não existente")
       term.writeln("")
+      stop_command()
       return
     }
     open_file(caminho,path)
@@ -254,26 +286,30 @@ open:{
     stop_command()
   }
 },
-ambient:{
+ambient:{ //deixar quieto por enquanto
   descricao:"cria, roda e deleta ambientes",
   argumentos:"ação, nome, arquivo",
   executar:function(args){
     if(args.length<2){
       term.writeln("há poucos argumentos, minimo: 2")
+      stop_command()
       return
     }
     switch(args[0]){
       case 'create':
         if(args.length<3){
           term.writeln("linguagems suportadas em ambientes: html")
+          stop_command()
           return
         }
         if(ambientes[args[1]]){
           term.writeln("já existe um ambiente com este nome, por favor, escolha outro ou delte o atual")
+          stop_command()
           return
         }
         if(!linguagems_para_ambientes[args[2]]){
           term.writeln("a linguagem escolhida não é suportada no ambiente neste momento")
+          stop_command()
           return
         }
         ambientes[args[1]]=new Ambient(args[2])
@@ -282,17 +318,25 @@ ambient:{
       break
       case 'run':
         if(args.length<3){
-          term.writeln("arquivo não especificado, estrutura esperada: ambient run {nome}")
+          term.writeln("arquivo não especificado, estrutura esperada: ambient run {nome} {arquivo}")
+          stop_command()
           return
         }
         if(!ambientes[args[1]]){
           term.writeln("um ambiente com este nome não existe")
+          stop_command()
           return
         }
         ambientes[args[1]].addListener("stop",()=>{
           if(ambiente_atual)comandos.ambient.stop()
         })
-        ambientes[args[1]].run()
+        let file=resolvePath(get_path(args[2]),resolvePath(caminho))
+        if(!file){
+          term.writeln("o arquivo não existe")
+          stop_command()
+          return
+        }
+        ambientes[args[1]].run(file)
         ambiente_atual=args[1]
       break
       case 'ls':
@@ -350,6 +394,7 @@ function executarComando(cmd) {
       comandos[args[0]].executar(args.slice(1))
     }else{
       term.writeln("comanddo não encontrado, digite 'help'")
+      stop_command()
     }
   }
 }

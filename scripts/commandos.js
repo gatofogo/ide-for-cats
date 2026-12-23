@@ -394,7 +394,6 @@ function executarComando(cmd) {
       comandos[args[0]].executar(args.slice(1))
     }else{
       term.writeln("comanddo não encontrado, digite 'help'")
-      stop_command()
     }
   }
 }

@@ -12,6 +12,7 @@ class Ambient{
         iframe.style='display:none;'//some com o bgl, aparece com ele depois
         iframe.classList.add("element")
         iframe.addEventListener('load', () => {
+            if(!this.running)return
             const win = iframe.contentWindow;
             if(!win)return
             this.resolveContent(win)
@@ -27,9 +28,9 @@ class Ambient{
             document.getElementById('texteditor').style='display:none;'
         }
         this.links=get_links(root)
-        this.iframe.srcdoc=file.content//this.iframe.src=this.links["/"+path_to_string(get_parent_path(file))]
         this.running=true
         this.iframe.sandbox="allow-scripts allow-same-origin"
+        this.iframe.srcdoc=file.content
         for(const i of this.listeners.run){
             i(file)
         }

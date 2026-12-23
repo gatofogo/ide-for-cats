@@ -23,6 +23,9 @@ body {
   cursor: pointer;
   text-align: left;
 }
+iframe {
+  background-color: white;
+}
 .botaosecundario {
   width: 20px;
   background: none;

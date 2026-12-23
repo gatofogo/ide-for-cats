@@ -12,7 +12,12 @@
       <div id="editor">
         <div id="explorador"><div class="explorador_head"></div></div>
         <div id="workspace">
-            <div id="editor_head"></div>
+            <div id="editor_head">
+              <p class="botaoprincipal">Nome</p>
+              <button class="botaosecundario" id="runButton" onclick="run_file()">▶</button>
+              <button class="botaosecundario" id="stopButton" onclick="stop_file()" style="display: none;">⬜</button>
+              <button class="botaosecundario" id="restartButton" onclick="rerun_file()" style="display: none;">↻</button>
+            </div>
             <div id="container">
               <div id="texteditor" class="element"></div>
             </div>

@@ -227,42 +227,85 @@ function clear_divs(){
         bgasd+=1
     }
 }
-function create_divs(level,file){
+function create_divs(level,file,path){
     const divv=document.createElement("div")
-    divv.id="item"+bglglgl
-    divv.textContent="| ".repeat(level)
-    if(file instanceof Folder){
-        divv.textContent=divv.textContent+"- "
-    }
-    divv.textContent=divv.textContent+file.name
     divv.classList=["item"]
+
+    divv.id="item"+bglglgl
+    const button_primario=document.createElement("button") //isso parece uma bagunça, provalvelmente é, vou deixar funções depois para deixar bonitinho e escalavel depois
+    button_primario.className="botaoprincipal"
+    const deletar=document.createElement("button")
+    deletar.className="botaosecundario"
+    const criar_pasta=null
+    const criar_arquivo=null
+    deletar.textContent="🗑️"
+    deletar.onclick=(e)=>{
+      let myItemParent=resolvePath(path.slice(0,path.length-1))
+      myItemParent.remove(path[path.length-1])
+    }
+    button_primario.textContent="| ".repeat(level)
+    if(file instanceof Folder){
+        button_primario.textContent=divv.textContent+"- "
+        criar_pasta=document.createElement("button")
+        criar_pasta.className="botaosecundario"
+        criar_pasta.textContent="📂"
+        criar_pasta.onclick=(e)=>{
+          let myItem=resolvePath(path)
+          const nome=prompt("qual sera o nome da pasta?")
+          if(nome!==null && nome.trim!==""){
+            myItem.add(new Folder(nome,[],myItem))
+          }
+        }
+        criar_arquivo=document.createElement("button")
+        criar_arquivo.className="botaosecundario"
+        criar_arquivo.textContent="📄"
+        criar_arquivo.onclick=(e)=>{
+          let myItem=resolvePath(path)
+          const nome=prompt("qual sera o nome do arquivo?")
+          if(nome!==null && nome.trim!==""){
+            myItem.add(new File("",nome,"application/octet-stream",false,myItem))
+          }
+        }
+    }else{
+      button_primario.onclick=(e)=>{
+        open_file(path)
+      }
+    }
+    button_primario.textContent=divv.textContent+file.name
+
+    
+
+    divv.appendChild(button_primario)
+    if(criar_arquivo){divv.appendChild(criar_arquivo)}
+    if(criar_pasta){divv.appendChild(criar_pasta)}
+    divv.appendChild(deletar)
     thediv.appendChild(divv)
 }
 
-function letsmoveon(level,file){
+function letsmoveon(level,file,path){
     bglglgl+=1
     if(file instanceof Folder){
-        create_divs(level,file)
+        create_divs(level,file,path)
         let helperList=[]
         for(const i of file.content){
             if(i instanceof File){
                 helperList.push(i)
             }else{
-                letsmoveon(level+1,i)
+                letsmoveon(level+1,i,[...path+i.name])
             }
         }
         for(i of helperList){
-            letsmoveon(level+1,i)
+            letsmoveon(level+1,i,[...path+i.name])
         }
     }else{
-        create_divs(level,file)
+        create_divs(level,file,path)
     }
 }
 
 root.addListener("explorador",(path, file) => {
     clear_divs()
     bglglgl=0
-    letsmoveon(0,root)
+    letsmoveon(0,root,[])
 })
 
 letsmoveon(0,root)

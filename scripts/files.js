@@ -236,8 +236,8 @@ function create_divs(level,file,path){
     button_primario.className="botaoprincipal"
     const deletar=document.createElement("button")
     deletar.className="botaosecundario"
-    const criar_pasta=null
-    const criar_arquivo=null
+    let criar_pasta=null
+    let criar_arquivo=null
     deletar.textContent="🗑️"
     deletar.onclick=(e)=>{
       let myItemParent=resolvePath(path.slice(0,path.length-1))
@@ -245,14 +245,14 @@ function create_divs(level,file,path){
     }
     button_primario.textContent="| ".repeat(level)
     if(file instanceof Folder){
-        button_primario.textContent=divv.textContent+"- "
+        button_primario.textContent+=divv.textContent+"- "
         criar_pasta=document.createElement("button")
         criar_pasta.className="botaosecundario"
         criar_pasta.textContent="📂"
         criar_pasta.onclick=(e)=>{
           let myItem=resolvePath(path)
           const nome=prompt("qual sera o nome da pasta?")
-          if(nome!==null && nome.trim!==""){
+          if(nome!==null && nome.trim()!==""){
             myItem.add(new Folder(nome,[],myItem))
           }
         }
@@ -262,8 +262,8 @@ function create_divs(level,file,path){
         criar_arquivo.onclick=(e)=>{
           let myItem=resolvePath(path)
           const nome=prompt("qual sera o nome do arquivo?")
-          if(nome!==null && nome.trim!==""){
-            myItem.add(new File("",nome,"application/octet-stream",false,myItem))
+          if(nome!==null && nome.trim()!==""){
+            myItem.add(new File(nome,"","application/octet-stream",false,myItem))
           }
         }
     }else{
@@ -271,7 +271,7 @@ function create_divs(level,file,path){
         open_file(path)
       }
     }
-    button_primario.textContent=divv.textContent+file.name
+    button_primario.textContent+=divv.textContent+file.name
 
     
 
@@ -291,11 +291,11 @@ function letsmoveon(level,file,path){
             if(i instanceof File){
                 helperList.push(i)
             }else{
-                letsmoveon(level+1,i,[...path+i.name])
+                letsmoveon(level+1,i,[...path,i.name])
             }
         }
-        for(i of helperList){
-            letsmoveon(level+1,i,[...path+i.name])
+        for(const i of helperList){
+            letsmoveon(level+1,i,[...path,i.name])
         }
     }else{
         create_divs(level,file,path)
@@ -308,4 +308,4 @@ root.addListener("explorador",(path, file) => {
     letsmoveon(0,root,[])
 })
 
-letsmoveon(0,root)
+letsmoveon(0,root,[])

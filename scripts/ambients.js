@@ -107,7 +107,7 @@ class Ambient{
     }
     connectTerm(win){
         if(this.termConnected)return
-        this.termConnected=true
+        this.termConnected=true;
         ['log','warn','error'].forEach(element => {
             const original=win.console[element]
             win.console[element]=(...args)=>{

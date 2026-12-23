@@ -21,6 +21,7 @@ body {
   color: inherit;
   border: none;
   cursor: pointer;
+  text-align: left;
 }
 .botaosecundario {
   width: 20px;

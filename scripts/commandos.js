@@ -397,3 +397,4 @@ function executarComando(cmd) {
     }
   }
 }
+//bife

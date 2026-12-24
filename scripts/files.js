@@ -243,7 +243,7 @@ function create_divs(level,file,path){
       let myItemParent=resolvePath(path.slice(0,path.length-1))
       myItemParent.remove(path[path.length-1])
     }
-    button_primario.textContent="| ".repeat(level)
+    button_primario.textContent="| ".repeat(level-1)//sempre tem 1(root)
     if(file instanceof Folder){
         button_primario.textContent+=divv.textContent+"- "
         criar_pasta=document.createElement("button")
@@ -301,11 +301,36 @@ function letsmoveon(level,file,path){
         create_divs(level,file,path)
     }
 }
-
+function newRootFile(){
+  const nome=prompt("qual sera o nome do arquivo?")
+  if(nome!==null && nome.trim()!==""){
+    root.add(new File(nome,"","application/octet-stream",false,root))
+  }
+}
+function newRootFolder(){
+  const nome=prompt("qual sera o nome do arquivo?")
+  if(nome!==null && nome.trim()!==""){
+    root.add(new Folder(nome,[],root))
+  }
+}
+function auxiliar_do_root(){
+  let helperList=[]
+  for(const i of root.content){
+      if(i instanceof File){
+          helperList.push(i)
+      }else{
+          letsmoveon(1,i,[i.name])
+      }
+  }
+  for(const i of helperList){
+      letsmoveon(1,i,[i.name])
+  }
+}
 root.addListener("explorador",(path, file) => {
     clear_divs()
     bglglgl=0
-    letsmoveon(0,root,[])
+    auxiliar_do_root()
 })
 
-letsmoveon(0,root,[])
+auxiliar_do_root()
+document.getElementById("rootTitle").textContent="root"

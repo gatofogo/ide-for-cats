@@ -8,12 +8,18 @@
 </head>
 <body>
     <div id="ide">
-      <div id="global_head"></div>
+      <div id="global_head">
+        <button class="topo">Arquivo</button>
+      </div>
       <div id="editor">
-        <div id="explorador"><div class="explorador_head"></div></div>
+        <div id="explorador"><div class="explorador_head">
+          <p id="rootTitle"></p>
+          <button class="botaosecundario" onclick="newRootFolder()">📂</button>
+          <button class="botaosecundario" onclick="newRootFile()">📄</button>
+        </div></div>
         <div id="workspace">
             <div id="editor_head">
-              <p class="botaoprincipal">Nome</p>
+              <p class="botaoprincipal" id="fileTitle">Nome</p>
               <button class="botaosecundario" id="runButton" onclick="run_file()">▶</button>
               <button class="botaosecundario" id="stopButton" onclick="stop_file()" style="display: none;">⬜</button>
               <button class="botaosecundario" id="restartButton" onclick="rerun_file()" style="display: none;">↻</button>

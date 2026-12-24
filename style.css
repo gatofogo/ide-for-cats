@@ -26,6 +26,20 @@ body {
 iframe {
   background-color: white;
 }
+.topo {
+  height: 100%;
+  text-align: left;
+  border-right: white solid 1px;
+  border-left: none;
+  border-top: none;
+  border-bottom: none;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+#rootTitle {
+  flex: 1;
+}
 .botaosecundario {
   width: 20px;
   background: none;

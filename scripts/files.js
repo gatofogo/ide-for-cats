@@ -177,7 +177,6 @@ function normalizePath(originalPath){
     return originalPath
 
   let limpo=originalPath.split("?")[0].split("#")[0]
-  limpo=limpo.replace(/.\//,"")
   if(!limpo.startsWith("/"))limpo="/"+limpo
   const parts=[]
   for(const part of limpo.split("/")){

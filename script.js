@@ -36,3 +36,12 @@ function stop_file(){
     document.getElementById("stopButton").style="display: none;"
     document.getElementById("restartButton").style="display: none;"
 }
+
+document.getElementById("editor").addEventListener("click",(e)=>{
+    const pop_ups=document.getElementsByClassName("pop-up")
+    const menus=document.getElementsByClassName("menu")
+    const tudo=[...pop_ups,...menus]
+    for(const i of tudo){
+        i.style="display: none;"
+    }
+})

@@ -1,7 +1,6 @@
 class Ambient{
     constructor(linguagem){
         this.listeners={run:[],stop:[],delete:[]}
-        this.termConnected=false
         this.linguagem=linguagem
         this.running=false
         this.links={}
@@ -15,7 +14,6 @@ class Ambient{
             if(!this.running)return
             const win = iframe.contentWindow;
             if(!win)return
-            this.resolveContent(win)
             this.resolveFiles(win)
             this.connectTerm(win)
         })
@@ -30,7 +28,15 @@ class Ambient{
         this.links=get_links(root)
         this.running=true
         this.iframe.sandbox="allow-scripts allow-same-origin"
-        this.iframe.srcdoc=file.content
+        const doc=new DOMParser().parseFromString(file.content,"text/html")
+        this.resolveContent(doc,get_parent_path(file))
+        window.ambienteRodando=this
+        const script=doc.createElement("script")
+        script.textContent = "parent.ambienteRodando.resolveFiles(window); parent.ambienteRodando.connectTerm(window)"
+        doc.head.prepend(script)
+        let final=doc.documentElement.outerHTML
+        if(file.content.toLowerCase().startsWith("<!doctype html>")){final="<!DOCTYPE html>\n"+final}
+        this.iframe.srcdoc=final
         for(const i of this.listeners.run){
             i(file)
         }
@@ -73,24 +79,23 @@ class Ambient{
     resolveBlobUrl(originalPath){
         if(typeof originalPath!=="string")return originalPath
         if(originalPath.startsWith("blob:"))return originalPath
+        const base = originalPath.startsWith("/") ? "/root" : this.baseDir
+        const chave = normalizePath(base + "/" + originalPath)
+        if(this.links[chave])return this.links[chave]
 
-        if(this.links[originalPath])return this.links[originalPath]
-        const norm = normalizePath(originalPath)
-        if(this.links[norm])return this.links[norm]
-        const withoutSlash = norm.replace(/^\//, "")
-        if(this.links[withoutSlash])return this.links[withoutSlash]
-
-        return originalPath;
+        return originalPath
     }
 
     //changes
-    resolveContent(win){
-        const srcs=win.document.querySelectorAll("[src]")
+    resolveContent(doc,initial_path){
+        initial_path.pop()
+        this.baseDir = "/" + initial_path.join("/")
+        const srcs=doc.querySelectorAll("[src]")
         srcs.forEach((el)=>{
             const atual=el.getAttribute("src")
             el.setAttribute("src",this.resolveBlobUrl(atual))
         })
-        const hrefs=win.document.querySelectorAll("a[href], link[href]")
+        const hrefs=doc.querySelectorAll("a[href], link[href]")
         hrefs.forEach((el)=>{
             const atual=el.getAttribute("href")
             el.setAttribute("href",this.resolveBlobUrl(atual))
@@ -107,8 +112,6 @@ class Ambient{
         }
     }
     connectTerm(win){
-        if(this.termConnected)return
-        this.termConnected=true;
         ['log','warn','error'].forEach(element => {
             const original=win.console[element]
             win.console[element]=(...args)=>{

@@ -13,6 +13,7 @@ body {
   overflow: hidden;
   background-color: #141414;
   color: #ffffff;
+  position: relative;
 }
 .botaoprincipal {
   flex: 1;
@@ -85,6 +86,36 @@ iframe {
   border-bottom: 1px solid #0f0f0f;
 }
 
+#ide,
+.pop-up,
+.menu{
+  z-index: 1;
+  position: absolute;
+  top:0;
+  left: 0;
+}
+
+.menu{
+  display:flex;
+  flex-direction: column;
+  width: 75%;
+  height: 75%;
+  background-color: #1f1f1f;
+  border: #4c4c4c 2px solid;
+  top: 12.5%;
+  left: 12.5%;
+}
+
+.pop-up{
+  display: flex;
+  flex-direction: row;
+  min-width: 100px;
+  min-height: 100px;
+  background-color: #0f0f0f;
+  border: #ffffff 1px solid;
+}
+
+
 
 #ide {
   width: 100%;
@@ -92,6 +123,7 @@ iframe {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: absolute;
 }
 #editor {
   flex: 1 1 auto;

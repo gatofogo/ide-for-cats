@@ -9,7 +9,7 @@
 <body>
     <div id="ide">
       <div id="global_head">
-        <button class="topo">Arquivo</button>
+        <button class="topo" onclick="document.getElementById('arquivo').style='display: inline;'">Arquivo</button>
       </div>
       <div id="editor">
         <div id="explorador"><div class="explorador_head">
@@ -30,6 +30,10 @@
             <div id="terminal"></div>
         </div>
       </div>
+    </div>
+    <div id="arquivo"class="pop-up" style="display: none;">catapinbas<br>br?</div>
+    <div id="project_settings" class="menu" style="display: none;">
+      este é um texto teste
     </div>
   
   <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
